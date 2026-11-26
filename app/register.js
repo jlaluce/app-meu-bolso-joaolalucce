@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, TouchableOpacity, View, Alert} from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { signUp } from '../services/authService';
 import AppButton from '../src/components/AppButton';
 import AppInput from '../src/components/AppInput';
+import { notify } from '../src/utils/notify';
 
 export default function Cadastro() {
     const [email, setEmail] = useState('');
@@ -15,35 +16,35 @@ export default function Cadastro() {
 
     async function handleRegister (){
         if (!email.trim() || !password.trim() || !confirmPassword.trim()) {
-                Alert.alert('Atenção', 'Preencha todos os campos.');}
+                return notify('Atenção', 'Preencha todos os campos.');}
 
         if (password.length<6) {
-            return Alert.alert('Atenção', 'A senha deve conter no mínimo 6 caracteres');}
+            return notify('Atenção', 'A senha deve conter no mínimo 6 caracteres');}
 
         if (password !== confirmPassword) {
-            return Alert.alert('Erro', 'As senhas não coincidem.');}
+            return notify('Erro', 'As senhas não coincidem.');}
         
         try {
             setLoading(true);
-            const{error} = await signUp(email.trim(), password);
+            const{data, error} = await signUp(email.trim(), password);
             if(error){
-                Alert.alert('Erro no cadastro', error.message);
+                notify('Erro no cadastro', error.message);
                 console.log('Erro no cadastro', error.message);
                 return;
             } else {
-                Alert.alert('Sucesso!',
-                    'Conta criada com sucesso. Faça o login para continuar.');
+                notify('Cadastro enviado', data.session
+                    ? 'Conta criada com sucesso. Faça o login para continuar.'
+                    : 'Confira seu e-mail e confirme o cadastro antes de fazer login. Verifique também a pasta de spam.');
                 router.replace('/');
             }
         } catch (error) {
-            Alert.alert('Erro', error.message || ' Não foi possível criar a conta.')
+            notify('Erro', error.message || 'Não foi possível criar a conta.');
         }
          finally {
             setLoading(false);
         }
         
             
-        Alert.alert('Sucesso', 'Cadastro realizado!');
     };
 
     return (

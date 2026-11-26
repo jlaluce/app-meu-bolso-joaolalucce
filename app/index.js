@@ -8,7 +8,10 @@ import {
     View,
 } from 'react-native';
 
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
+import { signIn } from '../src/services/authService';
+import { useAuth } from '../src/context/AuthContext';
+import { notify } from '../src/utils/notify';
 
 import AppButton from '../src/components/AppButton';
 import AppInput from '../src/components/AppInput';
@@ -21,21 +24,24 @@ export default function Login() {
 //função do login
     async function handleLogin() {
         if (!email.trim() || !password.trim())
-            return Alert.alert('Atenção', 'Informe seu email e senha.');
+            return notify('Atenção', 'Informe seu email e senha.');
         try {
             setLoading(true);
             const { error } = await signIn(email.trim(), password);
-            if (error) return Alert.alert('Erro no login', error.message);
-            Alert.alert('Bem-vindo', 'Login realizado com sucesso.');
-            router.replace('/home');
+            if (error) return notify('Erro no login', error.message);
+            notify('Bem-vindo', 'Login realizado com sucesso.');
+            router.replace('/(app)/home');
         } catch (error) {
-            Alert.alert('Erro', error.message || 'Não foi possível entrar.');
+            notify('Erro', error.message || 'Não foi possível entrar.');
         } finally {
             setLoading(false);
         }
     }
 
     const router = useRouter();
+    const { session, loading: authLoading } = useAuth();
+    if (authLoading) return null;
+    if (session) return <Redirect href="/(app)/home" />;
 
     return (
         <KeyboardAvoidingView
